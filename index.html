@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Country-State-City Dropdown</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 50px;
+}
+select {
+    width: 250px;
+    padding: 8px;
+    margin: 10px;
+}
+label {
+    font-weight: bold;
+}
+</style>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+<h2>Select Country, State, and City</h2>
+
+<label>Country:</label>
+<select id="country">
+    <option value="">--Select Country--</option>
+</select>
+
+<label>State:</label>
+<select id="state">
+    <option value="">--Select State--</option>
+</select>
+
+<label>City:</label>
+<select id="city">
+    <option value="">--Select City--</option>
+</select>
+
+<script>
+$(document).ready(function() {
+
+    // Load countries on page load
+    $.ajax({
+        url: "getStates.php",
+        type: "POST",
+        data: { type: "load_countries" },
+        success: function(data) {
+            $("#country").append(data);
+        }
+    });
+
+    // When country changes
+    $("#country").on("change", function() {
+        var country_id = $(this).val();
+        if (country_id) {
+            $.ajax({
+                url: "getStates.php",
+                type: "POST",
+                data: { type: "load_states", country_id: country_id },
+                success: function(data) {
+                    $("#state").html('<option value="">--Select State--</option>');
+                    $("#city").html('<option value="">--Select City--</option>');
+                    $("#state").append(data);
+                }
+            });
+        }
+    });
+
+    // When state changes
+    $("#state").on("change", function() {
+        var state_id = $(this).val();
+        if (state_id) {
+            $.ajax({
+                url: "getCities.php",
+                type: "POST",
+                data: { state_id: state_id },
+                success: function(data) {
+                    $("#city").html('<option value="">--Select City--</option>');
+                    $("#city").append(data);
+                }
+            });
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>
